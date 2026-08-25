@@ -1,0 +1,1803 @@
+<title>NurseNotes for iOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,400,0,0&display=swap">
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Tokens. The app's own palette (src/theme.ts) is the source of
+   truth; the page ground is chosen to sit around it.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --ground:#E9EDEC; --ground-2:#DFE5E4; --ground-3:#F2F5F4;
+  --surface:#FFFFFF; --surface-alt:#EEF2F5; --border:#DDE3E8;
+  --text:#12211F; --muted:#5C6B72; --faint:#8A979E;
+  --teal:#0F766E; --teal-soft:#D7EFEB; --on-teal:#FFFFFF;
+  --danger:#B42318; --danger-soft:#FDECEA;
+  --warn:#B54708; --warn-soft:#FEF0C7;
+  --ok:#15803D; --ok-soft:#DCFCE7;
+  --device:#C4CECD; --device-edge:#AEBAB9;
+  --shadow:0 18px 44px -22px rgba(9,32,29,.42);
+  --rule:rgba(18,33,31,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#070C0B; --ground-2:#0B1211; --ground-3:#101817;
+    --surface:#151E1D; --surface-alt:#1D2827; --border:#2A3735;
+    --text:#ECF3F1; --muted:#9AAAA7; --faint:#6F817E;
+    --teal:#2DD4BF; --teal-soft:#123531; --on-teal:#04201C;
+    --danger:#FF8A7A; --danger-soft:#3A1A16;
+    --warn:#FBBF6B; --warn-soft:#3A2A11;
+    --ok:#6EE7A0; --ok-soft:#12301F;
+    --device:#243130; --device-edge:#161F1E;
+    --shadow:0 18px 44px -20px rgba(0,0,0,.7);
+    --rule:rgba(236,243,241,.12);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#070C0B; --ground-2:#0B1211; --ground-3:#101817;
+  --surface:#151E1D; --surface-alt:#1D2827; --border:#2A3735;
+  --text:#ECF3F1; --muted:#9AAAA7; --faint:#6F817E;
+  --teal:#2DD4BF; --teal-soft:#123531; --on-teal:#04201C;
+  --danger:#FF8A7A; --danger-soft:#3A1A16;
+  --warn:#FBBF6B; --warn-soft:#3A2A11;
+  --ok:#6EE7A0; --ok-soft:#12301F;
+  --device:#243130; --device-edge:#161F1E;
+  --shadow:0 18px 44px -20px rgba(0,0,0,.7);
+  --rule:rgba(236,243,241,.12);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--text);
+  font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  font-size:17px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.sym{font-family:"Material Symbols Rounded";font-weight:400;font-style:normal;line-height:1;
+  letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;
+  direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';
+  -webkit-font-smoothing:antialiased;user-select:none}
+
+/* ── masthead ── */
+.pg-top{padding:72px 0 40px}
+.pg-eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--teal);margin:0 0 18px}
+.pg-h1{font-family:Archivo,"Helvetica Neue",sans-serif;font-weight:700;font-size:clamp(44px,7vw,76px);
+  line-height:.98;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
+.pg-lede{max-width:60ch;font-size:20px;line-height:1.55;color:var(--muted);margin:0}
+.pg-lede b{color:var(--text);font-weight:600}
+.pg-note{margin:26px 0 0;font-size:14px;color:var(--faint);max-width:62ch;line-height:1.55}
+
+.pg-sect{padding:56px 0}
+.pg-h2{font-family:Archivo,sans-serif;font-weight:700;font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;
+  margin:0 0 10px;text-wrap:balance}
+.pg-sub{color:var(--muted);max-width:64ch;margin:0 0 32px;font-size:17px}
+.pg-rule{height:1px;background:var(--rule);border:0;margin:0}
+
+/* ── the console (hero) ── */
+.cons{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  box-shadow:var(--shadow)}
+.cons-head{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border);
+  background:var(--surface-alt)}
+.cons-dot{width:9px;height:9px;border-radius:50%;background:var(--teal);flex:none}
+.cons-title{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted)}
+.cons-grid{display:grid;grid-template-columns:1fr 1fr}
+@media (max-width:900px){.cons-grid{grid-template-columns:1fr}}
+.cons-pane{padding:22px}
+.cons-pane + .cons-pane{border-left:1px solid var(--border)}
+@media (max-width:900px){.cons-pane + .cons-pane{border-left:0;border-top:1px solid var(--border)}}
+.cons-label{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 12px}
+textarea.cons-in{width:100%;min-height:172px;resize:vertical;background:var(--ground-3);color:var(--text);
+  border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+  font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.65}
+textarea.cons-in:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.cons-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.cons-chip{font:inherit;font-size:13px;padding:7px 13px;border-radius:999px;background:var(--surface-alt);
+  color:var(--muted);border:1px solid var(--border);cursor:pointer}
+.cons-chip:hover{color:var(--teal);border-color:var(--teal)}
+.cons-chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cons-go{margin-top:16px;width:100%;font-family:Archivo,sans-serif;font-weight:600;font-size:16px;
+  padding:15px;border:0;border-radius:12px;background:var(--teal);color:var(--on-teal);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.cons-go:hover{filter:brightness(1.07)}
+.cons-go:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+
+.out-fmt{display:flex;gap:12px;align-items:flex-start;background:var(--teal-soft);border-radius:12px;padding:13px 15px;margin:0 0 16px}
+.out-fmt .sym{font-size:20px;color:var(--teal);flex:none;margin-top:1px}
+.out-fmt-n{font-family:Archivo,sans-serif;font-weight:600;font-size:15px;color:var(--teal);margin:0}
+.out-fmt-w{font-size:13.5px;line-height:1.5;color:var(--teal);opacity:.88;margin:3px 0 0}
+.out-note{background:var(--ground-3);border:1px solid var(--border);border-radius:12px;padding:16px;
+  font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.72;white-space:pre-wrap;
+  overflow-x:auto;margin:0 0 16px}
+.out-k{color:var(--teal);font-weight:500}
+.out-flag{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:11px 13px;margin:0 0 8px;font-size:13.5px;line-height:1.5}
+.out-flag .sym{font-size:18px;flex:none;margin-top:1px}
+.out-flag b{display:block;font-family:Archivo,sans-serif;font-weight:600;font-size:14px;margin-bottom:2px}
+.flag-must{background:var(--danger-soft);color:var(--danger)}
+.flag-should{background:var(--warn-soft);color:var(--warn)}
+.flag-tip{background:var(--surface-alt);color:var(--muted)}
+.out-clean{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.out-clean li{font-size:12.5px;color:var(--muted);background:var(--surface-alt);border-radius:999px;padding:5px 11px}
+.out-empty{color:var(--faint);font-size:14px;padding:28px 0;text-align:center}
+
+/* ── phone frames ── */
+.gallery{display:grid;gap:64px 40px;grid-template-columns:repeat(auto-fit,minmax(340px,393px));justify-content:center}
+figure.frame{margin:0;display:flex;flex-direction:column;align-items:center;gap:0}
+.ph-shell{padding:9px;border-radius:52px;background:var(--device);
+  box-shadow:var(--shadow), inset 0 0 0 1px var(--device-edge)}
+.ph{width:393px;height:812px;border-radius:44px;background:var(--ground);overflow:hidden;
+  display:flex;flex-direction:column;position:relative;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  color:var(--text);font-size:17px;line-height:1.35}
+@media (max-width:820px){
+  .gallery{grid-template-columns:1fr}
+  figure.frame{transform:scale(.86);transform-origin:top center;margin-bottom:-130px}
+}
+@media (max-width:420px){
+  figure.frame{transform:scale(.72);margin-bottom:-240px}
+}
+figcaption{margin-top:22px;text-align:center;max-width:360px}
+.cap-n{font-family:Archivo,sans-serif;font-weight:600;font-size:17px;margin:0 0 4px}
+.cap-b{font-size:14.5px;line-height:1.5;color:var(--muted);margin:0}
+
+/* iOS chrome */
+.ios-status{display:flex;align-items:center;justify-content:space-between;padding:13px 28px 4px;
+  font-size:14px;font-weight:600;letter-spacing:.01em}
+.ios-status .sym{font-size:16px;margin-left:5px;vertical-align:-2px}
+.ios-nav{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;min-height:44px}
+.ios-nav-t{flex:1;text-align:center;font-size:17px;font-weight:700}
+.ios-nav .sym{font-size:24px;color:var(--teal)}
+.ios-nav-l,.ios-nav-r{min-width:56px;display:flex;align-items:center;gap:2px;font-size:15px;color:var(--teal)}
+.ios-nav-r{justify-content:flex-end}
+.ios-body{flex:1;overflow:hidden;padding:0 16px 8px;position:relative}
+.ios-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;
+  background:linear-gradient(to bottom,transparent,var(--ground));pointer-events:none}
+.ios-foot{padding:12px 16px 26px;background:var(--surface);border-top:1px solid var(--border)}
+.ios-home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;
+  border-radius:3px;background:var(--text);opacity:.28}
+
+/* app components (mirrors src/ui) */
+.a-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+.a-card + .a-card{margin-top:8px}
+.a-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:12px;
+  background:var(--teal);color:var(--on-teal);font-size:17px;font-weight:600}
+.a-btn .sym{font-size:20px}
+.a-btn--sec{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.a-btn--sec .sym{color:var(--teal)}
+.a-btn--sm{height:52px;font-size:16px}
+.a-sect{font-size:15px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;
+  display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px}
+.a-sect:first-child{margin-top:8px}
+.a-sect .a-link{font-size:13px;font-weight:500;color:var(--teal);text-transform:none;letter-spacing:0}
+.a-row{display:flex;align-items:center;gap:12px}
+.a-row--top{align-items:flex-start}
+.a-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;flex:none;color:#12211F}
+.a-badge{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;border-radius:999px;
+  padding:3px 10px;background:var(--surface-alt);color:var(--muted);white-space:nowrap}
+.a-badge .sym{font-size:13px}
+.b-teal{background:var(--teal-soft);color:var(--teal)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-danger{background:var(--danger-soft);color:var(--danger)}
+.a-strong{font-size:17px;font-weight:600}
+.a-cap{font-size:13px;color:var(--muted);line-height:1.45}
+.a-faint{font-size:13px;color:var(--faint);line-height:1.45}
+.a-hair{height:1px;background:var(--border);margin:0}
+.a-chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;border-radius:999px;padding:7px 13px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);white-space:nowrap}
+.a-chip--on{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.a-chip--soft{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
+.a-chips{display:flex;gap:8px;flex-wrap:wrap}
+.a-nowrap{flex-wrap:nowrap;overflow:hidden}
+.a-call{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px;font-size:14px;line-height:1.42}
+.a-call .sym{font-size:20px;flex:none;margin-top:1px}
+.c-teal{background:var(--teal-soft);color:var(--teal)}
+.c-warn{background:var(--warn-soft);color:var(--warn)}
+.c-grey{background:var(--surface-alt);color:var(--muted)}
+.a-field{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;
+  font-size:16px;line-height:1.4;min-height:52px}
+.a-field--on{border:2px solid var(--teal)}
+.a-lbl{font-size:15px;font-weight:600;margin:0 0 2px}
+.a-hint{font-size:13px;color:var(--muted);margin:0 0 8px;line-height:1.4}
+.a-mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.a-tile{flex:1;height:92px;border-radius:16px;background:var(--surface);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.a-tile .sym{font-size:26px;color:var(--teal)}
+.a-tile--on{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.a-tile--on .sym{color:var(--on-teal)}
+.a-search{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;height:52px;
+  padding:0 12px;color:var(--faint);font-size:17px}
+.a-vital{min-width:66px}
+.a-vital-n{font-size:19px;font-weight:700}
+.a-step{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.a-step-b{width:56px;height:56px;border-radius:12px;background:var(--surface-alt);display:flex;
+  align-items:center;justify-content:center;flex:none}
+.a-step-b .sym{font-size:24px}
+.a-step-v{flex:1;height:56px;border-radius:12px;background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:23px;font-weight:700}
+.a-step-v small{font-size:13px;font-weight:400;color:var(--muted)}
+.a-step-v--hi{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+.a-pain{display:flex;flex-wrap:wrap;gap:8px}
+.a-pain span{width:44px;height:44px;border-radius:12px;background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.a-pain span.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.a-plan{display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px 16px;
+  border:1px solid var(--border);background:var(--surface)}
+.a-plan--on{border:2px solid var(--teal);background:var(--teal-soft)}
+.a-plan .sym{font-size:22px;color:var(--teal)}
+.a-dots{display:flex;gap:6px;justify-content:center}
+.a-dots i{width:8px;height:8px;border-radius:4px;background:var(--border);display:block}
+.a-dots i.on{width:24px;background:var(--teal)}
+.stack{display:flex;flex-direction:column}
+.stack-8{gap:8px}.stack-12{gap:12px}.stack-16{gap:16px}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}
+.grow{flex:1}.center{text-align:center}
+
+/* ── facts ── */
+.facts{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.fact{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+.fact h3{font-family:Archivo,sans-serif;font-weight:600;font-size:16px;margin:0 0 10px;
+  display:flex;align-items:center;gap:8px}
+.fact h3 .sym{font-size:20px;color:var(--teal)}
+.fact p{margin:0;font-size:14.5px;line-height:1.6;color:var(--muted)}
+.fact ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.75;color:var(--muted)}
+.pg-foot{padding:40px 0 72px;font-size:14px;color:var(--faint);line-height:1.6;max-width:66ch}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* If the icon font cannot load, hide the glyph slots rather than showing their
+   ligature names as literal words. */
+:root.no-symbols .sym{display:none}
+</style>
+<script>
+// Compiled verbatim from the app's src/lib — this is the engine the app ships.
+const NurseNotesEngine = (() => {
+/* ── src/lib/abbrev.ts ── */
+/**
+ * Shorthand a nurse actually types at the bedside, mapped to the words that
+ * belong in a chart. Order matters for the multi-word entries, so this is a
+ * list rather than an object.
+ */
+const ABBREVIATIONS = [
+    [/\bc\/o\b/gi, 'reports'],
+    [/\bcomplains? of\b/gi, 'reports'],
+    [/\bpt eval\b/gi, 'physical therapy evaluation'],
+    [/\bpt'?s\b/gi, "the patient's"],
+    [/\bpts\b/gi, 'the patient'],
+    [/\bpt\b/gi, 'the patient'],
+    [/\bp\/t\b/gi, 'the patient'],
+    [/\bsob\b/gi, 'shortness of breath'],
+    [/\bdoe\b/gi, 'dyspnea on exertion'],
+    [/\bloc\b/gi, 'level of consciousness'],
+    [/\ba&ox4\b/gi, 'alert and oriented x4'],
+    [/\ba&ox3\b/gi, 'alert and oriented x3'],
+    [/\ba&o\b/gi, 'alert and oriented'],
+    [/\baaox(\d)\b/gi, 'alert and oriented x$1'],
+    [/\bnad\b/gi, 'no acute distress'],
+    [/\bwnl\b/gi, 'within normal limits'],
+    [/\bnkda\b/gi, 'no known drug allergies'],
+    [/\bhoh\b/gi, 'hard of hearing'],
+    [/\bhob\b/gi, 'head of bed'],
+    [/\babd\b/gi, 'abdomen'],
+    [/\bbm\b/gi, 'bowel movement'],
+    [/\bn\/v\b/gi, 'nausea and vomiting'],
+    [/\bn&v\b/gi, 'nausea and vomiting'],
+    [/\bnpo\b/gi, 'NPO'],
+    [/\bpo\b/gi, 'by mouth'],
+    [/\bprn\b/gi, 'as needed'],
+    [/\bbid\b/gi, 'twice daily'],
+    [/\btid\b/gi, 'three times daily'],
+    [/\bqid\b/gi, 'four times daily'],
+    [/\bqhs\b/gi, 'at bedtime'],
+    [/\biv\b/gi, 'IV'],
+    [/\bivf\b/gi, 'IV fluids'],
+    [/\bpiv\b/gi, 'peripheral IV'],
+    [/\bng\b/gi, 'nasogastric'],
+    [/\bfoley\b/gi, 'Foley catheter'],
+    [/\bnc\b/gi, 'nasal cannula'],
+    [/\bnrb\b/gi, 'non-rebreather mask'],
+    [/\bra\b/gi, 'room air'],
+    [/\bo2\b/gi, 'oxygen'],
+    [/\bsats?\b/gi, 'oxygen saturation'],
+    [/\bvs\b/gi, 'vital signs'],
+    [/\bbp\b/gi, 'blood pressure'],
+    [/\bhr\b/gi, 'heart rate'],
+    [/\brr\b/gi, 'respiratory rate'],
+    [/\bafeb\b/gi, 'afebrile'],
+    [/\bctab\b/gi, 'clear to auscultation bilaterally'],
+    [/\brrr\b/gi, 'regular rate and rhythm'],
+    [/\bbs\b/gi, 'bowel sounds'],
+    [/\brom\b/gi, 'range of motion'],
+    [/\bamb\b/gi, 'ambulated'],
+    [/\bwc\b/gi, 'wheelchair'],
+    [/\bbsc\b/gi, 'bedside commode'],
+    [/\bot\b/gi, 'occupational therapy'],
+    [/\bmd\b/gi, 'the provider'],
+    [/\bdr\b\.?/gi, 'Dr.'],
+    [/\bnp\b/gi, 'the nurse practitioner'],
+    [/\bpa\b/gi, 'the physician assistant'],
+    [/\brn\b/gi, 'RN'],
+    [/\bcna\b/gi, 'the nursing assistant'],
+    [/\bcharge\b/gi, 'the charge nurse'],
+    [/\brrt\b/gi, 'the rapid response team'],
+    [/\bpod\s?(\d)\b/gi, 'post-operative day $1'],
+    [/\bhx\b/gi, 'history'],
+    [/\bdx\b/gi, 'diagnosis'],
+    [/\btx\b/gi, 'treatment'],
+    [/\bsx\b/gi, 'symptoms'],
+    [/\bfx\b/gi, 'fracture'],
+    [/\bs\/p\b/gi, 'status post'],
+    [/\bw\/o(?=\s|$)/gi, 'without'],
+    [/\bw\/(?=\s|$)/gi, 'with'],
+    [/\bb\/l\b/gi, 'bilateral'],
+    [/\bbilat\b/gi, 'bilateral'],
+    [/\brt\b/gi, 'right'],
+    [/\blt\b/gi, 'left'],
+    [/\bx(\d)\b/gi, 'x$1'],
+    [/\bmin\b/gi, 'minutes'],
+    [/\bq(\d+)h\b/gi, 'every $1 hours'],
+    [/\bq(\d+)\s?min\b/gi, 'every $1 minutes'],
+];
+/** Verbs a nurse says out loud, mapped to the verb the chart wants. */
+const VERB_MAP = [
+    [/\bgave\b/gi, 'administered'],
+    [/\bgiving\b/gi, 'administering'],
+    [/\bgot\b/gi, 'obtained'],
+    [/\btold\b/gi, 'informed'],
+    [/\bcalled\b/gi, 'notified'],
+    [/\bchecked\b/gi, 'assessed'],
+    [/\blooked at\b/gi, 'assessed'],
+    [/\bhelped\b/gi, 'assisted'],
+    [/\bput\b/gi, 'placed'],
+    [/\bmoved\b/gi, 'repositioned'],
+    [/\bcleaned up\b/gi, 'provided hygiene care for'],
+    [/\bwalked\b/gi, 'ambulated'],
+    [/\bhooked up\b/gi, 'connected'],
+    [/\bhung\b/gi, 'initiated'],
+    [/\bwatched\b/gi, 'monitored'],
+    [/\bkept an eye on\b/gi, 'monitored'],
+    [/\bfelt\b/gi, 'palpated'],
+    [/\blistened to\b/gi, 'auscultated'],
+];
+/**
+ * Wording that gets nurses in trouble on a chart: speculation, blame, and
+ * conclusions outside nursing scope. These are surfaced as warnings, never
+ * silently rewritten — the nurse decides what their note says.
+ */
+const RISKY_PHRASES = [
+    {
+        pattern: /\b(i think|i feel like|probably|must have|seems? (?:like|to)|apparently|presumably|maybe)\b/i,
+        why: 'This is speculation. A chart records what you observed, not what you guessed.',
+        instead: 'Describe only what you saw, heard, or measured.',
+    },
+    {
+        pattern: /\b(accidentally|unfortunately|somehow|for some reason)\b/i,
+        why: 'Editorial wording invites questions about cause that a nursing note should not answer.',
+        instead: 'State the fact without the adverb.',
+    },
+    {
+        pattern: /\b(should have|should've|failed to|forgot to|neglected|negligent|error|mistake|nobody|no one was)\b/i,
+        why: 'This assigns blame. Incident facts belong in the chart; conclusions about fault do not.',
+        instead: 'Record what happened and what you did about it. Fault goes in the incident report, not the chart.',
+    },
+    {
+        pattern: /\b(patient is (?:being )?(?:difficult|rude|obnoxious|nasty|drunk|crazy)|non-?compliant|refuses everything|drug seeking|faking)\b/i,
+        why: 'This is a judgement about the person, not an observation.',
+        instead: 'Quote what they said or describe the behaviour you actually saw.',
+    },
+    {
+        pattern: /\b(incident report (?:was )?(?:filed|completed)|wrote up|occurrence report)\b/i,
+        why: 'Never reference an incident report inside the chart — it makes an internal document discoverable.',
+        instead: 'Remove the reference. File the report separately.',
+    },
+    {
+        pattern: /\b(fine|okay|ok|good|normal)\b\s*$/i,
+        why: '"Fine" is not a finding — an auditor cannot tell what you assessed.',
+        instead: 'Say what was normal: skin intact, lungs clear, no distress.',
+    },
+];
+
+/* ── src/lib/templates.ts ── */
+const TEMPLATES = [
+    {
+        id: 'narrative',
+        name: 'Narrative',
+        tagline: 'Just write it out',
+        icon: 'create-outline',
+        useWhen: 'A plain chronological note when nothing more structured fits.',
+        free: true,
+        fields: [
+            {
+                id: 'body',
+                label: 'What happened',
+                hint: 'Write in order, stick to what you saw, did, and how the patient responded.',
+                placeholder: 'At 1430 patient reported…',
+                multiline: true,
+                lines: 10,
+                required: true,
+                phrases: ['general', 'action', 'response', 'notification'],
+            },
+        ],
+    },
+    {
+        id: 'dar',
+        name: 'Focus / DAR',
+        tagline: 'Data · Action · Response',
+        icon: 'locate-outline',
+        useWhen: 'One focused problem — pain, a fall, shortness of breath, a wound.',
+        free: true,
+        fields: [
+            {
+                id: 'focus',
+                label: 'Focus',
+                hint: 'The one problem this note is about.',
+                placeholder: 'Acute pain, right hip',
+                required: true,
+                phrases: ['focus'],
+            },
+            {
+                id: 'data',
+                label: 'Data',
+                hint: 'What you observed and what the patient told you.',
+                placeholder: 'Patient rates pain 8/10, guarding right hip, grimacing…',
+                multiline: true,
+                lines: 5,
+                required: true,
+                phrases: ['general', 'pain', 'resp', 'cardiac', 'neuro'],
+            },
+            {
+                id: 'action',
+                label: 'Action',
+                hint: 'What you did about it.',
+                placeholder: 'Repositioned, administered ordered analgesic…',
+                multiline: true,
+                lines: 4,
+                required: true,
+                phrases: ['action', 'notification'],
+            },
+            {
+                id: 'response',
+                label: 'Response',
+                hint: 'How the patient was afterwards, with a time.',
+                placeholder: 'At 1530 pain 3/10, resting comfortably…',
+                multiline: true,
+                lines: 4,
+                phrases: ['response'],
+            },
+        ],
+    },
+    {
+        id: 'soap',
+        name: 'SOAP',
+        tagline: 'Subjective · Objective · Assessment · Plan',
+        icon: 'layers-outline',
+        useWhen: 'A full problem write-up, common in clinics and long-term care.',
+        fields: [
+            {
+                id: 'subjective',
+                label: 'Subjective',
+                hint: 'What the patient or family says — quote them where it matters.',
+                placeholder: '"It hurts when I take a deep breath."',
+                multiline: true,
+                lines: 4,
+                phrases: ['subjective', 'pain'],
+            },
+            {
+                id: 'objective',
+                label: 'Objective',
+                hint: 'Measurable findings: vitals, exam, labs.',
+                placeholder: 'T 38.4 F, HR 104, RR 22, SpO2 93% on room air…',
+                multiline: true,
+                lines: 5,
+                phrases: ['general', 'resp', 'cardiac', 'skin'],
+            },
+            {
+                id: 'assessment',
+                label: 'Assessment',
+                hint: 'Your nursing judgement — describe the problem, stay in scope.',
+                placeholder: 'Impaired gas exchange related to…',
+                multiline: true,
+                lines: 4,
+                phrases: ['assessment'],
+            },
+            {
+                id: 'plan',
+                label: 'Plan',
+                hint: 'What happens next and who is doing it.',
+                placeholder: 'Continue O2 at 2L, reassess in 1 hour…',
+                multiline: true,
+                lines: 4,
+                phrases: ['plan', 'notification'],
+            },
+        ],
+    },
+    {
+        id: 'sbar',
+        name: 'SBAR',
+        tagline: 'For calling the provider',
+        icon: 'call-outline',
+        useWhen: 'Before you pick up the phone. Fill it in, read it off, save it.',
+        fields: [
+            {
+                id: 'situation',
+                label: 'Situation',
+                hint: 'Who you are, who the patient is, why you are calling.',
+                placeholder: 'Calling about room 412, acute change in…',
+                multiline: true,
+                lines: 3,
+                required: true,
+                phrases: ['situation'],
+            },
+            {
+                id: 'background',
+                label: 'Background',
+                hint: 'The short version of how they got here.',
+                placeholder: 'POD 2 hip replacement, history of COPD…',
+                multiline: true,
+                lines: 4,
+                phrases: ['background'],
+            },
+            {
+                id: 'assessment',
+                label: 'Assessment',
+                hint: 'Current vitals and what you think is going on.',
+                placeholder: 'BP 88/52, HR 118, SpO2 90% on 2L…',
+                multiline: true,
+                lines: 4,
+                phrases: ['assessment', 'cardiac', 'resp'],
+            },
+            {
+                id: 'recommendation',
+                label: 'Recommendation',
+                hint: 'Say what you want. Ask directly.',
+                placeholder: 'Requesting you assess at the bedside / new orders for…',
+                multiline: true,
+                lines: 3,
+                phrases: ['recommendation'],
+            },
+            {
+                id: 'outcome',
+                label: 'Outcome of the call',
+                hint: 'Who you reached, when, and what they ordered.',
+                placeholder: 'Dr. ___ notified at 0210, new orders received for…',
+                multiline: true,
+                lines: 3,
+                phrases: ['notification'],
+            },
+        ],
+    },
+    {
+        id: 'assessment',
+        name: 'Head-to-toe',
+        tagline: 'Full shift assessment',
+        icon: 'body-outline',
+        useWhen: 'Start of shift. Tap through the systems, only type what is abnormal.',
+        fields: [
+            { id: 'neuro', label: 'Neuro', placeholder: 'Alert and oriented x4…', multiline: true, lines: 3, phrases: ['neuro'] },
+            { id: 'cardiac', label: 'Cardiovascular', placeholder: 'Regular rate and rhythm…', multiline: true, lines: 3, phrases: ['cardiac'] },
+            { id: 'resp', label: 'Respiratory', placeholder: 'Lungs clear to auscultation…', multiline: true, lines: 3, phrases: ['resp'] },
+            { id: 'gi', label: 'GI', placeholder: 'Abdomen soft, bowel sounds x4…', multiline: true, lines: 3, phrases: ['gi'] },
+            { id: 'gu', label: 'GU', placeholder: 'Voiding without difficulty…', multiline: true, lines: 3, phrases: ['gu'] },
+            { id: 'skin', label: 'Skin', placeholder: 'Warm, dry, intact…', multiline: true, lines: 3, phrases: ['skin'] },
+            { id: 'msk', label: 'Mobility', placeholder: 'Ambulates with walker, steady…', multiline: true, lines: 3, phrases: ['mobility'] },
+            { id: 'pain', label: 'Pain', placeholder: 'Denies pain at rest…', multiline: true, lines: 2, phrases: ['pain'] },
+            { id: 'lines', label: 'Lines & drains', placeholder: 'PIV right forearm, patent, no redness…', multiline: true, lines: 3, phrases: ['lines'] },
+            { id: 'safety', label: 'Safety', placeholder: 'Bed low, call light in reach…', multiline: true, lines: 3, phrases: ['safety'] },
+        ],
+    },
+    {
+        id: 'admission',
+        name: 'Admission',
+        tagline: 'New patient arrival',
+        icon: 'log-in-outline',
+        useWhen: 'When a patient first arrives on your unit.',
+        fields: [
+            { id: 'arrival', label: 'Arrival', hint: 'Time, how they came in, who was with them.', placeholder: 'Arrived to unit at 1915 via stretcher from ED…', multiline: true, lines: 3, required: true, phrases: ['general'] },
+            { id: 'reason', label: 'Reason for admission', placeholder: 'Admitted for…', multiline: true, lines: 3, phrases: ['background'] },
+            { id: 'baseline', label: 'Baseline on arrival', hint: 'Vitals and first impression.', placeholder: 'VS on arrival: …', multiline: true, lines: 4, phrases: ['general', 'cardiac', 'resp'] },
+            { id: 'history', label: 'History & allergies', placeholder: 'History of…  Allergies: …', multiline: true, lines: 3, phrases: ['background'] },
+            { id: 'orientation', label: 'Orientation to unit', hint: 'Safety items you covered with them.', placeholder: 'Oriented to room, call light, bed controls…', multiline: true, lines: 3, phrases: ['safety', 'education'] },
+            { id: 'plan', label: 'Plan', placeholder: 'Q4 vitals, telemetry, NPO after midnight…', multiline: true, lines: 3, phrases: ['plan'] },
+        ],
+    },
+    {
+        id: 'pain',
+        name: 'Pain & reassessment',
+        tagline: 'Intervention plus the follow-up',
+        icon: 'pulse-outline',
+        useWhen: 'Any pain intervention. The reassessment is the part audits look for.',
+        fields: [
+            { id: 'report', label: 'Pain reported', hint: 'Score, where, what kind.', placeholder: '7/10, right lower quadrant, sharp…', multiline: true, lines: 3, required: true, phrases: ['pain'] },
+            { id: 'intervention', label: 'What you did', placeholder: 'Administered ordered analgesic, repositioned, ice applied…', multiline: true, lines: 3, required: true, phrases: ['action'] },
+            { id: 'reassess', label: 'Reassessment', hint: 'Time and new score. Do not leave this blank.', placeholder: 'Reassessed at 1545: pain 2/10…', multiline: true, lines: 3, required: true, phrases: ['response'] },
+            { id: 'notes', label: 'Anything else', placeholder: 'Tolerated well, no adverse effects…', multiline: true, lines: 2, phrases: ['response'] },
+        ],
+    },
+    {
+        id: 'prn',
+        name: 'PRN medication',
+        tagline: 'Given, and did it work',
+        icon: 'medkit-outline',
+        useWhen: 'A PRN dose — records the indication and the effect.',
+        fields: [
+            { id: 'indication', label: 'Why it was given', placeholder: 'Patient reported nausea…', multiline: true, lines: 2, required: true, phrases: ['pain', 'gi', 'general'] },
+            { id: 'given', label: 'What was given', hint: 'Drug, dose, route, time — as charted in the MAR.', placeholder: 'Ondansetron 4 mg IV at 2140', multiline: true, lines: 2, required: true },
+            { id: 'effect', label: 'Effect', hint: 'Reassess and record the time.', placeholder: 'At 2215 nausea resolved, tolerated sips…', multiline: true, lines: 3, required: true, phrases: ['response'] },
+        ],
+    },
+    {
+        id: 'event',
+        name: 'Event note',
+        tagline: 'Fall, refusal, unexpected change',
+        icon: 'alert-circle-outline',
+        useWhen: 'Something happened. Facts only — no blame, no speculation.',
+        fields: [
+            { id: 'what', label: 'What happened', hint: 'Objective facts. What you saw, or exactly what you were told.', placeholder: 'Found patient sitting on the floor beside the bed at 0320…', multiline: true, lines: 5, required: true, phrases: ['event'] },
+            { id: 'assessment', label: 'Assessment after', hint: 'Head-to-toe, vitals, injuries or their absence.', placeholder: 'No apparent injury, denies pain, VS: …', multiline: true, lines: 4, required: true, phrases: ['neuro', 'general', 'skin'] },
+            { id: 'action', label: 'Actions taken', placeholder: 'Assisted back to bed, provider notified, neuro checks initiated…', multiline: true, lines: 4, required: true, phrases: ['action', 'notification'] },
+            { id: 'notified', label: 'Who was notified', placeholder: 'Provider notified at 0330, family notified at 0345…', multiline: true, lines: 2, phrases: ['notification'] },
+            { id: 'followup', label: 'Follow-up', placeholder: 'Q15 min checks x 1 hour, then Q1 hour…', multiline: true, lines: 3, phrases: ['plan', 'safety'] },
+        ],
+    },
+    {
+        id: 'handoff',
+        name: 'Shift handoff',
+        tagline: 'What the next nurse needs',
+        icon: 'swap-horizontal-outline',
+        useWhen: 'End of shift. Also the fastest way to build your report sheet.',
+        fields: [
+            { id: 'summary', label: 'The short version', placeholder: 'Day 3 post-op, stable, ambulating…', multiline: true, lines: 3, required: true, phrases: ['background'] },
+            { id: 'events', label: 'What happened this shift', placeholder: 'Febrile at 1400, cultures drawn…', multiline: true, lines: 5, phrases: ['general', 'action'] },
+            { id: 'watch', label: 'Watch for', hint: 'The thing you would want told to you.', placeholder: 'Trending tachycardic, recheck BP at 2000…', multiline: true, lines: 4, phrases: ['plan'] },
+            { id: 'pending', label: 'Pending / to do', placeholder: 'Awaiting CBC, PT eval in the morning…', multiline: true, lines: 3, phrases: ['plan'] },
+        ],
+    },
+];
+function getTemplate(id) {
+    return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+}
+const FREE_TEMPLATES = TEMPLATES.filter((t) => t.free).map((t) => t.id);
+
+/* ── src/lib/curate.ts ── */
+const EMPTY_VITALS = {
+    temp: null,
+    tempUnit: 'F',
+    hr: null,
+    rr: null,
+    sbp: null,
+    dbp: null,
+    spo2: null,
+    o2: null,
+};
+/* ------------------------------ extraction ------------------------------ */
+function parseTimes(text) {
+    const out = [];
+    const base = new Date();
+    const push = (h, m) => {
+        if (h > 23 || m > 59)
+            return;
+        const d = new Date(base);
+        d.setHours(h, m, 0, 0);
+        out.push(d.getTime());
+    };
+    const twelve = /\b(\d{1,2}):([0-5]\d)\s*([ap])\.?m\.?/gi;
+    let m;
+    while ((m = twelve.exec(text))) {
+        let h = Number(m[1]) % 12;
+        if (m[3].toLowerCase() === 'p')
+            h += 12;
+        push(h, Number(m[2]));
+    }
+    const colon = /\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[ap]\.?m)/gi;
+    while ((m = colon.exec(text)))
+        push(Number(m[1]), Number(m[2]));
+    // Military time: "at 1430", "@ 0210". Requires a leading at/@ or the word
+    // time so "gave 1000 mL" is not read as a clock.
+    const military = /(?:\bat\b|@|\bby\b|\baround\b)\s*([01]\d|2[0-3])([0-5]\d)\b/gi;
+    while ((m = military.exec(text)))
+        push(Number(m[1]), Number(m[2]));
+    // A clause that simply opens with "0700 ..." is a time stamp too.
+    const leading = /(?:^|[\n,;.]\s*)([01]\d|2[0-3])([0-5]\d)\b(?!\s*(?:mg|mcg|ml|units?|cc|g)\b)/gm;
+    while ((m = leading.exec(text)))
+        push(Number(m[1]), Number(m[2]));
+    return [...new Set(out)].sort((a, b) => a - b);
+}
+function parseVitals(text) {
+    const v = { ...EMPTY_VITALS };
+    const spans = [];
+    const mark = (m) => {
+        if (m)
+            spans.push([m.index, m.index + m[0].length]);
+    };
+    const temp = /\b(?:t|temp(?:erature)?)\s*(?:of|is|was|:|=)?\s*(\d{2,3}(?:\.\d)?)\s*°?\s*([cf])?\b/i.exec(text);
+    if (temp) {
+        mark(temp);
+        v.temp = Number(temp[1]);
+        if (temp[2])
+            v.tempUnit = temp[2].toUpperCase();
+        else
+            v.tempUnit = v.temp < 45 ? 'C' : 'F';
+    }
+    const hr = /\b(?:hr|heart rate|pulse)\s*(?:of|is|was|:|=)?\s*(\d{2,3})\b/i.exec(text);
+    if (hr) {
+        mark(hr);
+        v.hr = Number(hr[1]);
+    }
+    const rr = /\b(?:rr|resp(?:iratory)? rate|resps?|respirations?)\s*(?:of|is|was|:|=)?\s*(\d{1,2})\b/i.exec(text);
+    if (rr) {
+        mark(rr);
+        v.rr = Number(rr[1]);
+    }
+    // Blood pressure, but not a pain score — "8/10" is handled separately.
+    const bp = /\b(?:bp|blood pressure)?\s*(\d{2,3})\s*\/\s*(\d{2,3})\b/i.exec(text);
+    if (bp && Number(bp[2]) > 20 && !/\/\s*10\b/.test(bp[0])) {
+        mark(bp);
+        v.sbp = Number(bp[1]);
+        v.dbp = Number(bp[2]);
+    }
+    const spo2 = /\b(?:spo2|sp02|o2 sat\w*|sat\w*|pulse ox)\s*(?:of|is|was|:|=)?\s*(\d{2,3})\s*%?/i.exec(text);
+    if (spo2) {
+        mark(spo2);
+        v.spo2 = Number(spo2[1]);
+    }
+    const o2 = /\b(\d{1,2})\s*(?:l|liters?|lpm)\b\s*(?:via\s*)?(nc|nasal cannula|face ?mask|non-?rebreather|nrb|venturi)?/i.exec(text);
+    if (o2) {
+        mark(o2);
+        const device = o2[2] ? normaliseDevice(o2[2]) : 'nasal cannula';
+        v.o2 = `${o2[1]} L ${device}`;
+    }
+    else if (/\broom air\b|\bra\b(?!\w)/i.test(text)) {
+        v.o2 = 'room air';
+    }
+    return { vitals: v, spans };
+}
+function normaliseDevice(raw) {
+    const s = raw.toLowerCase();
+    if (s === 'nc' || s.startsWith('nasal'))
+        return 'nasal cannula';
+    if (s.startsWith('non') || s === 'nrb')
+        return 'non-rebreather mask';
+    if (s.includes('mask'))
+        return 'face mask';
+    if (s.includes('venturi'))
+        return 'Venturi mask';
+    return raw;
+}
+function parsePain(text) {
+    const scores = [];
+    const re = /\b(\d{1,2})\s*(?:\/|out of)\s*10\b/gi;
+    let m;
+    while ((m = re.exec(text))) {
+        const n = Number(m[1]);
+        if (n >= 0 && n <= 10)
+            scores.push(n);
+    }
+    if (!scores.length)
+        return { initial: null, reassessed: null };
+    return {
+        initial: scores[0],
+        reassessed: scores.length > 1 ? scores[scores.length - 1] : null,
+    };
+}
+const MED_RE = /\b([a-z][a-z-]{3,})\s*(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml|units?|iu|tabs?|mEq)\b/gi;
+function parseMeds(text) {
+    const out = [];
+    let m;
+    const re = new RegExp(MED_RE.source, 'gi');
+    while ((m = re.exec(text))) {
+        const name = m[1];
+        if (/^(gave|the|and|with|for|his|her|their|about|another)$/i.test(name)) {
+            out.push(`${m[2]} ${m[3]}`);
+        }
+        else {
+            out.push(`${capitalise(name)} ${m[2]} ${m[3]}`);
+        }
+    }
+    return [...new Set(out)];
+}
+/* ------------------------------- polishing ------------------------------ */
+/**
+ * A nurse types one long comma-spliced run-on, not tidy sentences, so commas
+ * are treated as clause breaks. Fragments that are only a stray word are folded
+ * back into the clause before them rather than becoming their own sentence.
+ */
+const HONORIFIC = /\b(Dr|Mr|Mrs|Ms|Sr|Jr|St|Prof)\.(?=\s)/gi;
+const HONORIFIC_MARK = '\u0001';
+function splitSentences(text) {
+    const parts = text
+        .replace(/\r/g, '')
+        .replace(HONORIFIC, (m) => m.replace('.', HONORIFIC_MARK))
+        .split(/\n+|(?<=[.!?])\s+|\s+then\s+|\s+and then\s+|[,;]+\s*/i)
+        .map((s) => s.trim().replace(/^[-•*]\s*/, '').split(HONORIFIC_MARK).join('.'))
+        .filter((s) => s.length > 1);
+    const out = [];
+    for (const part of parts) {
+        const words = part.split(/\s+/);
+        const isFragment = words.length < 2 && !/^\w{3,}$/.test(part);
+        if (isFragment && out.length)
+            out[out.length - 1] = `${out[out.length - 1]} ${part}`;
+        else
+            out.push(part);
+    }
+    return out;
+}
+/** Remove the ranges the vitals parser already claimed, so numbers are not charted twice. */
+function stripSpans(text, spans) {
+    if (!spans.length)
+        return text;
+    const sorted = [...spans].sort((a, b) => a[0] - b[0]);
+    let out = '';
+    let cursor = 0;
+    for (const [start, end] of sorted) {
+        if (start < cursor)
+            continue;
+        out += text.slice(cursor, start);
+        cursor = end;
+    }
+    out += text.slice(cursor);
+    return out.replace(/\b(vital signs|vs)\s*[:,]?\s*(?=[,.]|$)/gi, '').replace(/\s{2,}/g, ' ');
+}
+function capitalise(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function polish(sentence) {
+    let s = sentence.trim();
+    let expanded = 0;
+    let verbs = 0;
+    s = s.replace(/^(and|so|then|also|um+|uh+|ok(?:ay)?)[\s,]+/i, '');
+    // First person has no place in a chart: the signature says who acted.
+    s = s.replace(/\bi\s+(?=[a-z])/gi, '');
+    s = s.replace(/\bmy\b/gi, 'the');
+    s = s.replace(/\bwe\s+(?=[a-z])/gi, '');
+    for (const [pattern, replacement] of ABBREVIATIONS) {
+        const before = s;
+        s = s.replace(pattern, replacement);
+        if (s !== before)
+            expanded += 1;
+    }
+    for (const [pattern, replacement] of VERB_MAP) {
+        const before = s;
+        s = s.replace(pattern, replacement);
+        if (s !== before)
+            verbs += 1;
+    }
+    // Pronouns standing in for the patient read badly in a chart.
+    s = s.replace(/^(he|she|they)\s+/i, 'Patient ');
+    s = s.replace(/\b(him|her|them)\b/gi, 'the patient');
+    s = s.replace(/\b(his|hers|their)\b/gi, "the patient's");
+    s = s.replace(/\bthe patient the patient\b/gi, 'the patient');
+    s = s.replace(/\bthe the\b/gi, 'the');
+    // Units: "5mg" reads as a typo, "5 mg" reads as a chart.
+    s = s.replace(/(\d)(mg|mcg|ml|kg|g|l|lpm|units?)\b/gi, '$1 $2');
+    s = s.replace(/(\d)\s*%/g, '$1%');
+    s = s.replace(/\s{2,}/g, ' ').trim();
+    if (!/[a-z0-9]/i.test(s))
+        return { text: '', expandedAbbreviations: expanded, rewrittenVerbs: verbs };
+    s = capitalise(s);
+    if (!/[.!?]$/.test(s))
+        s += '.';
+    return { text: s, expandedAbbreviations: expanded, rewrittenVerbs: verbs };
+}
+/* ----------------------------- classification --------------------------- */
+const PATTERNS = [
+    {
+        category: 'notification',
+        re: /\b(notified|paged|called (?:the )?(?:provider|doctor|dr|md|np|pa|charge|rapid)|informed|made aware|new orders|rapid response|charge nurse|updated (?:the )?family|report(?:ed)? to)\b/i,
+    },
+    {
+        category: 'event',
+        re: /\b(fell|fall(?:en)?|slipped|tripped|refused|refusal|declined|pulled out|dislodged|self-?extubat\w*|elopement|wandered|unresponsive|code blue|choking|seiz\w*)\b|\bfound\b[^.]{0,40}\bfloor\b|\bon the floor\b/i,
+    },
+    {
+        category: 'response',
+        re: /\b(reassess|recheck|rechecked|after (?:the|that|which)|tolerated|relief|relieved|resolved|improved|no (?:change|relief|improvement)|responded|settled|now (?:rates|reports)|remains comfortable)\b/i,
+    },
+    {
+        category: 'subjective',
+        re: /("|\bstates\b|\breports\b|\bsaid\b|\btold\b|\bdenies\b|\bverbalized\b|\bexpressed\b|\basked for\b)/i,
+    },
+    {
+        category: 'action',
+        re: /\b(administered|repositioned|assisted|applied|elevated|encouraged|provided|obtained|ambulated|initiated|started|began|resumed|discontinued|placed|secured|drew|educated|monitored|auscultated|palpated|held|changed|cleaned|flushed|irrigated|dressed|toileted|fed|suctioned|offered)\b/i,
+    },
+    {
+        category: 'safety',
+        re: /\b(call light|bed alarm|side rails?|low position|non-?slip|fall precautions|restraints?|sitter|brakes locked|pathway clear)\b/i,
+    },
+    {
+        category: 'plan',
+        re: /\b(will continue|continue to|plan(?:ning)? to|follow up|awaiting|pending|next shift|every \d+ (?:hours?|minutes?)|monitor for|watch for|anticipate)\b/i,
+    },
+];
+function classify(original) {
+    for (const { category, re } of PATTERNS) {
+        if (re.test(original))
+            return category;
+    }
+    return 'objective';
+}
+const SYSTEM_WORDS = /\b(neuro|oriented|pupils|lungs|breath sounds|heart|rhythm|abdomen|bowel|voiding|urine|skin|incision|dressing|edema|gait|ambulat|extremities|pain)\b/gi;
+/* ---------------------------- template choice --------------------------- */
+function chooseTemplate(text, grouped, detected) {
+    const lower = text.toLowerCase();
+    if (grouped.event.length) {
+        return {
+            id: 'event',
+            reason: 'You described an unexpected event, so this uses the event format — facts, assessment, actions, who was told.',
+        };
+    }
+    if (/\b(arrived to (?:the )?unit|admitted to|new admission|admission)\b/.test(lower)) {
+        return { id: 'admission', reason: 'This reads like an arrival, so it uses the admission format.' };
+    }
+    if (grouped.notification.length &&
+        /\b(requesting|asked for|would like|recommend|orders for|needs? to be seen)\b/.test(lower)) {
+        return {
+            id: 'sbar',
+            reason: 'You are escalating to a provider, so this uses SBAR — the format they expect on the phone.',
+        };
+    }
+    if (detected.painInitial != null && grouped.action.length) {
+        return {
+            id: 'pain',
+            reason: 'A pain score plus an intervention, so this uses the pain format — the reassessment is the part audits look for.',
+        };
+    }
+    if (detected.meds.length && (grouped.response.length || grouped.action.length)) {
+        return {
+            id: 'prn',
+            reason: 'A medication with an effect, so this uses the PRN format.',
+        };
+    }
+    if (/\b(end of shift|handoff|hand off|report to|giving report)\b/.test(lower)) {
+        return { id: 'handoff', reason: 'This reads like shift report, so it uses the handoff format.' };
+    }
+    if ((text.match(SYSTEM_WORDS) ?? []).length >= 4) {
+        return {
+            id: 'assessment',
+            reason: 'You covered several body systems, so this uses the head-to-toe format.',
+        };
+    }
+    if (grouped.action.length && (grouped.objective.length || grouped.subjective.length)) {
+        return {
+            id: 'dar',
+            reason: 'One focused problem with an action, so this uses Focus / DAR.',
+        };
+    }
+    return { id: 'narrative', reason: 'Nothing more structured fit, so this is a clean narrative note.' };
+}
+/* ------------------------------ field filling --------------------------- */
+const join = (lines) => lines.join(' ').trim();
+function focusFrom(text, detected, grouped) {
+    const lower = text.toLowerCase();
+    if (detected.painInitial != null)
+        return 'Acute pain';
+    if (/\bfell|fall\b/.test(lower))
+        return 'Fall';
+    if (/\bshortness of breath|sob|dyspnea|desat/.test(lower))
+        return 'Respiratory status';
+    if (/\bnausea|vomit/.test(lower))
+        return 'Nausea and vomiting';
+    if (/\bfever|febrile|temp/.test(lower))
+        return 'Fever';
+    if (/\bwound|incision|dressing/.test(lower))
+        return 'Wound care';
+    if (/\banxi|agitat|restless/.test(lower))
+        return 'Anxiety';
+    if (/\brefus|declin/.test(lower))
+        return 'Refusal of care';
+    if (grouped.event.length)
+        return 'Change in condition';
+    return 'Nursing assessment';
+}
+function vitalsSentence(v) {
+    const bits = [];
+    if (v.temp != null)
+        bits.push(`T ${v.temp}°${v.tempUnit}`);
+    if (v.hr != null)
+        bits.push(`HR ${v.hr}`);
+    if (v.rr != null)
+        bits.push(`RR ${v.rr}`);
+    if (v.sbp != null && v.dbp != null)
+        bits.push(`BP ${v.sbp}/${v.dbp}`);
+    if (v.spo2 != null)
+        bits.push(`SpO2 ${v.spo2}%${v.o2 ? ` on ${v.o2}` : ''}`);
+    else if (v.o2)
+        bits.push(`On ${v.o2}`);
+    return bits.length ? `Vital signs: ${bits.join(', ')}.` : '';
+}
+function buildFields(templateId, grouped, detected, everything) {
+    const vs = vitalsSentence(detected.vitals);
+    const objective = join([...grouped.objective, vs].filter(Boolean));
+    const data = join([...grouped.subjective, ...grouped.objective, vs].filter(Boolean));
+    const action = join(grouped.action);
+    const response = join(grouped.response);
+    const notified = join(grouped.notification);
+    const plan = join([...grouped.plan, ...grouped.safety]);
+    switch (templateId) {
+        case 'dar':
+            return {
+                focus: focusFrom(everything.join(' '), detected, grouped),
+                data,
+                action,
+                response,
+            };
+        case 'pain':
+            return {
+                report: join([
+                    ...grouped.subjective,
+                    ...grouped.objective,
+                    detected.painInitial != null &&
+                        ![...grouped.subjective, ...grouped.objective].some((l) => l.includes('/10'))
+                        ? `Patient rates pain at ${detected.painInitial}/10.`
+                        : '',
+                ].filter(Boolean)),
+                intervention: join([
+                    action,
+                    detected.meds.length &&
+                        !detected.meds.some((m) => action.toLowerCase().includes(m.split(' ')[0].toLowerCase()))
+                        ? `Administered ${detected.meds.join(', ')}.`
+                        : '',
+                ].filter(Boolean)),
+                reassess: response,
+                notes: join([notified, plan].filter(Boolean)),
+            };
+        case 'prn':
+            return {
+                indication: join([...grouped.subjective, ...grouped.objective].filter(Boolean)),
+                given: detected.meds.length ? detected.meds.join(', ') : action,
+                effect: response,
+            };
+        case 'event':
+            return {
+                what: join([...grouped.event, ...grouped.subjective].filter(Boolean)),
+                assessment: join([objective].filter(Boolean)),
+                action: join([action, ...grouped.safety].filter(Boolean)),
+                notified,
+                followup: join(grouped.plan),
+            };
+        case 'sbar':
+            return {
+                situation: join([...grouped.subjective, ...grouped.event].filter(Boolean)),
+                background: '',
+                assessment: objective,
+                recommendation: join(grouped.plan),
+                outcome: notified,
+            };
+        case 'admission':
+            return {
+                arrival: join(grouped.event.length ? grouped.event : grouped.objective.slice(0, 1)),
+                reason: join(grouped.subjective),
+                baseline: objective,
+                history: '',
+                orientation: join(grouped.safety),
+                plan,
+            };
+        case 'handoff':
+            return {
+                summary: join(grouped.objective.slice(0, 2)),
+                events: join([...grouped.action, ...grouped.event, ...grouped.response].filter(Boolean)),
+                watch: plan,
+                pending: notified,
+            };
+        case 'assessment':
+            return distributeBySystem(grouped, vs);
+        case 'soap':
+            return {
+                subjective: join(grouped.subjective),
+                objective,
+                assessment: '',
+                plan,
+            };
+        default:
+            return { body: join([...everything, vs].filter(Boolean)) };
+    }
+}
+const SYSTEM_FIELDS = [
+    { id: 'pain', re: /\b(pain|ache|sore|discomfort|\d\/10)/i },
+    { id: 'resp', re: /\b(lung|breath sound|respirat|auscultation bilaterally|oxygen|cough|crackle|wheez|spo2|saturation|dyspnea)/i },
+    { id: 'gu', re: /\b(void|urin|foley|catheter|incontinen|dysuria|output)/i },
+    { id: 'gi', re: /\b(abdomen|abdominal|bowel|nausea|vomit|diet|appetite|stool|NPO)/i },
+    { id: 'msk', re: /\b(ambulat|gait|walker|transfer|range of motion|bed rest|up in chair)/i },
+    { id: 'lines', re: /\b(peripheral IV|central line|drain|port|tubing|infus|IV )/i },
+    { id: 'skin', re: /\b(skin|incision|dressing|wound|redness|breakdown|braden|turned|reposition)/i },
+    { id: 'safety', re: /\b(call light|bed alarm|side rail|low position|non-?slip|precaution)/i },
+    { id: 'cardiac', re: /\b(heart|rate and rhythm|pulse|telemetry|edema|capillary refill|perfus|blood pressure)/i },
+    { id: 'neuro', re: /\b(neuro|oriented|alert|pupil|confus|speech|grip|command|lethargic|drowsy)/i },
+];
+function distributeBySystem(grouped, vitalsLine) {
+    const all = [].concat(grouped.subjective, grouped.objective, grouped.action, grouped.response, grouped.safety);
+    const out = {};
+    const unplaced = [];
+    for (const sentence of all) {
+        const match = SYSTEM_FIELDS.find((f) => f.re.test(sentence));
+        if (match)
+            out[match.id] = join([out[match.id] ?? '', sentence]);
+        else
+            unplaced.push(sentence);
+    }
+    if (vitalsLine)
+        out.cardiac = join([out.cardiac ?? '', vitalsLine]);
+    if (unplaced.length)
+        out.neuro = join([out.neuro ?? '', ...unplaced]);
+    return out;
+}
+/* ------------------------------- checking ------------------------------- */
+function buildSuggestions(raw, grouped, detected, templateId) {
+    const out = [];
+    const needsResponse = ['dar', 'pain', 'prn', 'event', 'narrative', 'soap'].includes(templateId);
+    if (needsResponse && grouped.action.length && !grouped.response.length) {
+        out.push({
+            id: 'no-response',
+            severity: 'must',
+            title: 'Add what happened afterwards',
+            body: 'You documented an intervention with no reassessment. This is the single most common thing cited in a chart audit — add the time you rechecked and what you found.',
+        });
+    }
+    if (detected.painInitial != null && detected.painReassessed == null) {
+        out.push({
+            id: 'no-pain-reassess',
+            severity: 'must',
+            title: 'Add the pain reassessment score',
+            body: `You charted ${detected.painInitial}/10 but no follow-up score. Most facilities require a reassessment within 30–60 minutes of an intervention.`,
+        });
+    }
+    if (grouped.notification.length && !detected.times.length) {
+        out.push({
+            id: 'no-notify-time',
+            severity: 'must',
+            title: 'Add the time you notified them',
+            body: 'A notification without a time is hard to defend later. Add when you called and when they answered.',
+        });
+    }
+    if (templateId === 'event' && !grouped.notification.length) {
+        out.push({
+            id: 'event-no-notify',
+            severity: 'must',
+            title: 'Say who you told',
+            body: 'An event note needs the provider, charge nurse, and family notifications with times.',
+        });
+    }
+    if (templateId === 'event' && !/\b(no (?:apparent |obvious |visible |signs of )?injur|denies pain|assessed|head to toe|head-to-toe|vital signs|skin intact)\b/i.test(raw)) {
+        out.push({
+            id: 'event-no-assessment',
+            severity: 'must',
+            title: 'Document the assessment you did after',
+            body: 'After an event, chart the head-to-toe and vitals you performed — including the injuries you ruled out.',
+        });
+    }
+    if (/\bfound\b[^.]{0,40}\bfloor\b/i.test(raw) && !/unwitnessed/i.test(raw)) {
+        out.push({
+            id: 'unwitnessed',
+            severity: 'should',
+            title: 'Call it an unwitnessed fall',
+            body: 'If nobody saw it, say so and quote what the patient told you instead of describing a fall you did not see.',
+        });
+    }
+    for (const risky of RISKY_PHRASES) {
+        const match = risky.pattern.exec(raw);
+        if (match) {
+            out.push({
+                id: `risk-${match[0].toLowerCase().replace(/\W+/g, '-')}`,
+                severity: 'should',
+                title: `Reword "${match[0]}"`,
+                body: `${risky.why} ${risky.instead}`,
+            });
+        }
+    }
+    if (!detected.times.length) {
+        out.push({
+            id: 'no-time',
+            severity: 'tip',
+            title: 'Add a time',
+            body: 'Times turn a note into a timeline. Even one anchor time makes it far more useful later.',
+        });
+    }
+    const isVitalsEmpty = Object.values(detected.vitals).every((v) => v == null || v === 'F');
+    if (isVitalsEmpty && (templateId === 'event' || templateId === 'sbar')) {
+        out.push({
+            id: 'no-vitals',
+            severity: 'should',
+            title: 'Add vital signs',
+            body: 'For this kind of note, a set of vitals is what turns your judgement into evidence.',
+        });
+    }
+    if (raw.trim().split(/\s+/).length < 10) {
+        out.push({
+            id: 'thin',
+            severity: 'tip',
+            title: 'A little more detail would help',
+            body: 'Try saying what you saw, what you did, and how the patient was afterwards — the note builds itself from there.',
+        });
+    }
+    return out;
+}
+/* --------------------------------- main --------------------------------- */
+function curate(input) {
+    const raw = input.trim();
+    const grouped = {
+        subjective: [],
+        objective: [],
+        action: [],
+        response: [],
+        notification: [],
+        event: [],
+        safety: [],
+        plan: [],
+    };
+    const { vitals, spans } = parseVitals(raw);
+    const pain = parsePain(raw);
+    const detected = {
+        times: parseTimes(raw),
+        vitals,
+        meds: parseMeds(raw),
+        painInitial: pain.initial,
+        painReassessed: pain.reassessed,
+    };
+    let expanded = 0;
+    let verbs = 0;
+    const polished = [];
+    // Vitals are re-emitted as their own clean line, so they come out of the prose.
+    for (const sentence of splitSentences(stripSpans(raw, spans))) {
+        const outcome = polish(sentence);
+        // Classify after polishing so "gave" has already become "administered".
+        const category = classify(`${outcome.text} ${sentence}`);
+        expanded += outcome.expandedAbbreviations;
+        verbs += outcome.rewrittenVerbs;
+        if (!outcome.text)
+            continue;
+        grouped[category].push(outcome.text);
+        polished.push(outcome.text);
+    }
+    const { id: templateId, reason } = chooseTemplate(`${polished.join(' ')} ${raw}`, grouped, detected);
+    const fields = buildFields(templateId, grouped, detected, polished);
+    const suggestions = buildSuggestions(raw, grouped, detected, templateId);
+    const cleanups = [];
+    if (expanded)
+        cleanups.push(`Expanded ${expanded} abbreviation${expanded > 1 ? 's' : ''}`);
+    if (verbs)
+        cleanups.push(`Rewrote ${verbs} phrase${verbs > 1 ? 's' : ''} into charting voice`);
+    if (/\bi\s/i.test(raw))
+        cleanups.push('Removed first person — your signature says who acted');
+    if (vitalsSentence(detected.vitals))
+        cleanups.push('Pulled your vitals into their own line');
+    if (detected.meds.length)
+        cleanups.push(`Formatted ${detected.meds.length} medication entr${detected.meds.length > 1 ? 'ies' : 'y'}`);
+    if (detected.times.length)
+        cleanups.push(`Kept ${detected.times.length} time stamp${detected.times.length > 1 ? 's' : ''}`);
+    cleanups.push(`Sorted your words into the ${templateId === 'dar' ? 'Focus / DAR' : templateId} format`);
+    return { templateId, templateReason: reason, fields, suggestions, cleanups, detected, grouped };
+}
+const EXAMPLE_INPUTS = [
+    "pt c/o 8/10 pain right hip at 1430, gave ordered oxycodone 5mg po, repositioned w/ pillows, rechecked at 1530 pain 3/10 resting comfortably",
+    "found pt sitting on floor next to bed at 0320, says she slipped getting to the bathroom, no obvious injury, denies pain, VS BP 138/82 HR 88 RR 18, assisted back to bed, called Dr. Patel at 0330, neuro checks started",
+    "0700 assessment: a&ox4, ctab, rrr, abd soft bs x4, voiding fine, skin intact, amb w/ walker, denies pain, IV right forearm patent no redness, call light in reach bed low",
+];
+
+  return { curate, EXAMPLE_INPUTS, getTemplate, TEMPLATES };
+})();
+</script>
+<div class="wrap">
+  <header class="pg-top">
+    <p class="pg-eyebrow">iOS · Expo · runs offline</p>
+    <h1 class="pg-h1">NurseNotes</h1>
+    <p class="pg-lede">
+      A nurse types what happened in their own shorthand. <b>The app hands back a finished nursing
+      note</b> — right format, charting voice, vitals pulled out, and a warning about the thing an
+      auditor would ask for.
+    </p>
+    <p class="pg-note">
+      These screens are rendered from the app's real design tokens and copy, not screenshots — no
+      Mac in this session to run a simulator on. The console below is the genuine article: it runs
+      the same <code>curate()</code> engine the app ships, compiled straight out of
+      <code>src/lib/curate.ts</code>.
+    </p>
+  </header>
+
+  <hr class="pg-rule">
+
+  <section class="pg-sect">
+    <h2 class="pg-h2">Type like you'd type at 3am</h2>
+    <p class="pg-sub">
+      Abbreviations, comma splices, no capitals. Press the button and watch it become a note.
+      Nothing is sent anywhere — the engine is running in this page.
+    </p>
+
+    <div class="cons">
+      <div class="cons-head">
+        <span class="cons-dot"></span>
+        <span class="cons-title">curate() · on-device rule engine</span>
+      </div>
+      <div class="cons-grid">
+        <div class="cons-pane">
+          <p class="cons-label">What you'd say</p>
+          <textarea id="raw" class="cons-in" spellcheck="false" aria-label="Describe what happened in your own shorthand"></textarea>
+          <div class="cons-chips" id="examples"></div>
+          <button class="cons-go" id="build" type="button">
+            <span class="sym">auto_awesome</span> Build my note
+          </button>
+        </div>
+        <div class="cons-pane">
+          <p class="cons-label">What the chart gets</p>
+          <div id="out"><p class="out-empty">Press <b>Build my note</b> to see the note.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="pg-rule">
+
+  <section class="pg-sect">
+    <h2 class="pg-h2">The screens</h2>
+    <p class="pg-sub">
+      Nine of them, at true iPhone width. Dark mode isn't an afterthought here — half the people
+      using this are on nights, so the whole palette is built twice. Switch your system theme and
+      these screens follow.
+    </p>
+
+    <div class="gallery">
+<!-- 1 ── My shift ───────────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>14:32</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l"></span><span class="ios-nav-t">Day shift</span><span class="ios-nav-r"><span class="sym" style="color:var(--text);font-size:22px">settings</span></span></div>
+  <div class="ios-body">
+    <div class="a-card" style="background:var(--teal-soft);border-color:transparent">
+      <div class="a-row"><span class="sym" style="font-size:20px;color:var(--teal)">auto_awesome</span>
+        <div class="grow"><div class="a-strong" style="color:var(--teal)">5 days left in your free trial</div>
+        <div class="a-cap" style="color:var(--teal);margin-top:2px">Everything is unlocked. Tap to see the plans.</div></div>
+        <span class="sym" style="font-size:18px;color:var(--teal)">chevron_right</span></div>
+    </div>
+    <div class="mt-16"></div>
+    <div class="a-btn"><span class="sym">keyboard_voice</span> Write a note</div>
+    <p class="a-cap center mt-8" style="margin-bottom:0">Say what happened in your own words. It becomes a proper note.</p>
+    <div class="mt-24"></div>
+    <div class="a-search"><span class="sym" style="font-size:19px">search</span> Search your notes</div>
+
+    <div class="a-sect">My patients <span class="a-link">+ Add</span></div>
+    <div class="a-card" style="padding:0">
+      <div class="a-row" style="padding:16px">
+        <span class="a-av" style="background:#D7EFEB">JR</span>
+        <div class="grow"><div class="a-row" style="gap:8px"><span class="a-strong">J.R.</span><span class="a-badge">Rm 412</span></div>
+          <div class="a-cap" style="margin-top:3px">POD 2 hip replacement, ambulating with walker</div></div>
+        <span class="sym" style="font-size:19px;color:var(--faint)">chevron_right</span></div>
+      <div class="a-hair" style="margin-left:72px"></div>
+      <div class="a-row" style="padding:16px">
+        <span class="a-av" style="background:#FDE7D7">MO</span>
+        <div class="grow"><div class="a-row" style="gap:8px"><span class="a-strong">M.O.</span><span class="a-badge">Rm 415</span></div>
+          <div class="a-cap" style="margin-top:3px">Admitted overnight, COPD exacerbation</div></div>
+        <span class="sym" style="font-size:18px;color:var(--warn)">warning</span>
+        <span class="sym" style="font-size:19px;color:var(--faint)">chevron_right</span></div>
+    </div>
+    <div class="mt-16"></div>
+    <div class="a-btn a-btn--sec a-btn--sm"><span class="sym">swap_horiz</span> Build handoff report</div>
+    <div class="a-sect">Recent notes <span class="a-badge b-warn">1 draft</span></div>
+    <div class="a-card" style="padding:16px">
+      <div class="a-row" style="gap:8px;margin-bottom:4px"><span style="font-size:15px;font-weight:600">J.R.</span>
+        <span class="a-badge b-teal">Pain &amp; reassessment</span><span class="grow"></span>
+        <span class="a-faint">12 min ago</span></div>
+      <div class="a-cap">The patient reports 8/10 pain right hip at 1430. Administered ordered oxycodone…</div>
+    </div>
+  </div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">My shift</p><p class="cap-b">One button does the thing. Everyone you're carrying, with the drafts you haven't signed pinned in view.</p></figcaption>
+</figure>
+
+<!-- 2 ── What happened? ─────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>14:33</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l"><span class="sym">chevron_left</span></span><span class="ios-nav-t">What happened?</span><span class="ios-nav-r"></span></div>
+  <div class="ios-body">
+    <div class="a-sect" style="margin-top:0">Which patient</div>
+    <div class="a-row" style="gap:14px">
+      <div class="center" style="padding:8px 6px;border-radius:12px;background:var(--teal-soft)">
+        <span class="a-av" style="background:#D7EFEB;width:48px;height:48px">JR</span>
+        <div class="a-cap" style="color:var(--teal);margin-top:6px">J.R.</div>
+        <div class="a-faint" style="font-size:11px">Rm 412</div></div>
+      <div class="center" style="padding:8px 6px">
+        <span class="a-av" style="background:#FDE7D7;width:48px;height:48px">MO</span>
+        <div class="a-cap" style="margin-top:6px">M.O.</div>
+        <div class="a-faint" style="font-size:11px">Rm 415</div></div>
+      <div class="center" style="padding:8px 6px">
+        <span class="a-av" style="width:48px;height:48px;border:1px dashed var(--border)"><span class="sym" style="font-size:24px;color:var(--teal)">add</span></span>
+        <div class="a-cap" style="color:var(--teal);margin-top:6px">Add</div></div>
+    </div>
+
+    <div style="font-size:19px;font-weight:700;margin-top:22px">Tell it what happened</div>
+    <p class="a-cap" style="margin:6px 0 12px;line-height:1.5">Your words, your shorthand. Say what you saw, what you did, and how they were after. NurseNotes picks the right format and writes it properly.</p>
+    <div class="a-field a-field--on" style="min-height:170px;font-family:inherit;color:var(--text)">pt c/o 8/10 pain right hip at 1430, gave ordered oxy 5mg po, repositioned w/ pillows, rechecked at 1530 pain 3/10 resting comfortably<span style="color:var(--teal)">|</span></div>
+    <div class="mt-12"></div>
+    <div class="a-call c-grey"><span class="sym">mic</span><span>Tap the microphone on your keyboard and just talk. Dictation happens on your phone.</span></div>
+    <div class="a-sect">Not sure what to write?</div>
+    <div class="a-card" style="padding:12px">
+      <div class="a-row a-row--top" style="gap:8px"><span class="sym" style="font-size:17px;color:var(--teal)">subdirectory_arrow_right</span>
+      <span class="a-cap">found pt sitting on floor next to bed at 0320, says she slipped getting to the bathroom, no obvious injury…</span></div>
+    </div>
+  </div>
+  <div class="ios-foot"><div class="a-btn"><span class="sym">auto_awesome</span> Build my note</div></div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">What happened?</p><p class="cap-b">The only screen that matters. One box, your shorthand, and the keyboard mic if your hands are full.</p></figcaption>
+</figure>
+
+<!-- 3 ── Your note ──────────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>14:33</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l"><span class="sym">chevron_left</span>Words</span><span class="ios-nav-t">Your note</span><span class="ios-nav-r"></span></div>
+  <div class="ios-body">
+    <div class="a-card">
+      <div class="a-row a-row--top">
+        <span style="width:40px;height:40px;border-radius:12px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;flex:none"><span class="sym" style="font-size:21px;color:var(--teal)">monitor_heart</span></span>
+        <div class="grow"><div class="a-strong">Pain &amp; reassessment</div>
+        <div class="a-cap" style="margin-top:2px">A pain score plus an intervention, so this uses the pain format — the reassessment is the part audits look for.</div></div>
+      </div>
+      <div class="a-cap" style="color:var(--teal);padding-top:12px">Use a different format</div>
+    </div>
+    <div class="a-card mt-16" style="background:var(--surface-alt);border-color:transparent">
+      <div class="a-row" style="gap:8px;margin-bottom:8px"><span class="sym" style="font-size:18px;color:var(--ok)">check_circle</span><span style="font-size:15px;font-weight:600">What was cleaned up</span></div>
+      <div class="a-cap" style="line-height:1.65">· Expanded 4 abbreviations<br>· Rewrote 1 phrase into charting voice<br>· Formatted 1 medication entry<br>· Kept 2 time stamps<br>· Sorted your words into the pain format</div>
+    </div>
+
+    <div class="a-sect">Time of care</div>
+    <div class="a-chips a-nowrap"><span class="a-chip">Now · 1433</span><span class="a-chip a-chip--on">You said 1430</span><span class="a-chip">15 min ago · 1418</span></div>
+
+    <div class="a-sect">The note</div>
+    <p class="a-lbl">Pain reported <span style="font-size:13px;color:var(--danger);font-weight:500">Needed</span></p>
+    <p class="a-hint">Score, where, what kind.</p>
+    <div class="a-field">The patient reports 8/10 pain right hip at 1430.</div>
+    <div class="a-row" style="gap:14px;margin:8px 0 18px"><span class="a-cap" style="color:var(--teal)">＋ Quick phrases</span><span class="a-cap" style="color:var(--teal)">🕐 Time now</span></div>
+    <p class="a-lbl">What you did <span style="font-size:13px;color:var(--danger);font-weight:500">Needed</span></p>
+    <div class="a-field mt-8">Administered ordered oxycodone 5 mg by mouth. Repositioned with pillows.</div>
+  </div>
+  <div class="ios-foot"><div class="a-row" style="gap:12px">
+    <div class="a-btn a-btn--sec a-btn--sm grow">Save draft</div>
+    <div class="a-btn a-btn--sm" style="flex:1.4"><span class="sym">done_all</span> Sign &amp; copy</div></div></div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">Your note</p><p class="cap-b">It shows its working — the format it chose and why, and every change it made to your words. Everything stays editable.</p></figcaption>
+</figure>
+
+<!-- 4 ── Before you sign ────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>03:31</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l"><span class="sym">chevron_left</span>Words</span><span class="ios-nav-t">Your note</span><span class="ios-nav-r"></span></div>
+  <div class="ios-body">
+    <div class="a-card">
+      <div class="a-row a-row--top">
+        <span style="width:40px;height:40px;border-radius:12px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;flex:none"><span class="sym" style="font-size:21px;color:var(--teal)">e911_emergency</span></span>
+        <div class="grow"><div class="a-strong">Event note</div>
+        <div class="a-cap" style="margin-top:2px">You described an unexpected event, so this uses the event format — facts, assessment, actions, who was told.</div></div>
+      </div>
+    </div>
+    <div class="a-sect">Before you sign</div>
+    <div class="a-call c-warn" style="margin-bottom:8px"><span class="sym">error</span>
+      <div><div style="font-weight:600;font-size:15px;margin-bottom:2px">Add what happened afterwards</div>
+      You documented an intervention with no reassessment. This is the single most common thing cited in a chart audit — add the time you rechecked and what you found.</div></div>
+    <div class="a-call c-warn" style="margin-bottom:8px;background:var(--warn-soft)"><span class="sym">warning</span>
+      <div><div style="font-weight:600;font-size:15px;margin-bottom:2px">Call it an unwitnessed fall</div>
+      If nobody saw it, say so and quote what the patient told you instead of describing a fall you did not see.</div></div>
+    <div class="a-call c-warn"><span class="sym">warning</span>
+      <div><div style="font-weight:600;font-size:15px;margin-bottom:2px">Reword "should have"</div>
+      This assigns blame. Incident facts belong in the chart; conclusions about fault do not. Record what happened and what you did about it.</div></div>
+
+    <div class="a-sect">The note</div>
+    <p class="a-lbl">What happened</p>
+    <p class="a-hint">Objective facts. What you saw, or exactly what you were told.</p>
+    <div class="a-field">Found the patient sitting on floor next to bed at 0320. Says she slipped getting to the bathroom. Denies pain.</div>
+  </div>
+  <div class="ios-foot"><div class="a-row" style="gap:12px">
+    <div class="a-btn a-btn--sec a-btn--sm grow">Save draft</div>
+    <div class="a-btn a-btn--sm" style="flex:1.4"><span class="sym">done_all</span> Sign &amp; copy</div></div></div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">Before you sign</p><p class="cap-b">The part that earns the subscription. It catches the missing reassessment, the witnessed/unwitnessed slip, and the words that get nurses deposed.</p></figcaption>
+</figure>
+<!-- 5 ── Signed note ────────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>15:41</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l"><span class="sym">chevron_left</span>J.R.</span><span class="ios-nav-t">Pain &amp; reassessment</span><span class="ios-nav-r"><span class="sym" style="font-size:22px">ios_share</span></span></div>
+  <div class="ios-body">
+    <div class="a-chips" style="margin:4px 0 12px"><span class="a-badge b-teal">J.R.</span><span class="a-badge">Rm 412</span><span class="a-badge b-ok"><span class="sym">lock</span>Signed</span></div>
+    <p class="a-cap" style="margin-bottom:16px">Care at 2026-08-25 1430 · signed 8 min ago</p>
+    <div class="a-card">
+      <div class="a-mono">2026-08-25 1430 · J.R. · Room 412
+
+<span style="color:var(--teal)">PAIN REPORTED:</span> The patient reports 8/10 pain right hip at 1430.
+<span style="color:var(--teal)">WHAT YOU DID:</span> Administered ordered oxycodone 5 mg by mouth. Repositioned with pillows.
+<span style="color:var(--teal)">REASSESSMENT:</span> Rechecked at 1530, pain 3/10, resting comfortably.
+
+— J. Rivera, RN</div>
+    </div>
+    <div class="mt-16"></div>
+    <div class="a-call c-teal"><span class="sym">lock</span><span>Signed notes are not edited — that is what keeps them defensible. Anything new goes on as an addendum, with its own time stamp.</span></div>
+    <div class="mt-16"></div>
+    <div class="a-btn a-btn--sec a-btn--sm"><span class="sym">add_circle</span> Add an addendum</div>
+  </div>
+  <div class="ios-foot"><div class="a-btn"><span class="sym">content_copy</span> Copy for the chart</div></div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">The finished note</p><p class="cap-b">Monospaced, because it's going into an EMR text box. Signing locks it — corrections become timestamped addenda, the way charting actually works.</p></figcaption>
+</figure>
+
+<!-- 6 ── Patient chart ──────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>15:44</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l"><span class="sym">chevron_left</span></span><span class="ios-nav-t">M.O.</span><span class="ios-nav-r">Edit</span></div>
+  <div class="ios-body">
+    <div class="a-card">
+      <div class="a-row a-row--top">
+        <span class="a-av" style="background:#FDE7D7;width:52px;height:52px;font-size:19px">MO</span>
+        <div class="grow"><div class="a-row" style="gap:8px;flex-wrap:wrap"><span style="font-size:19px;font-weight:700">M.O.</span><span class="a-badge">Rm 415</span><span class="a-badge">68 yrs</span></div>
+        <div class="a-cap" style="margin-top:6px;font-size:15px">Admitted overnight, COPD exacerbation</div></div>
+      </div>
+      <div class="stack stack-8 mt-12">
+        <div class="a-row" style="gap:8px;align-items:flex-start"><span class="sym" style="font-size:17px;color:var(--muted)">favorite</span><span class="a-cap"><b>Code status:</b> DNR/DNI</span></div>
+        <div class="a-row" style="gap:8px;align-items:flex-start"><span class="sym" style="font-size:17px;color:var(--danger)">error</span><span class="a-cap" style="color:var(--danger)"><b>Allergies:</b> Penicillin, latex</span></div>
+        <div class="a-row" style="gap:8px;align-items:flex-start"><span class="sym" style="font-size:17px;color:var(--warn)">warning</span><span class="a-cap" style="color:var(--warn)"><b>Precautions:</b> High fall risk, bed alarm on</span></div>
+      </div>
+    </div>
+    <div class="a-row mt-16" style="gap:12px;align-items:stretch">
+      <div class="a-tile a-tile--on"><span class="sym">edit_note</span>New note</div>
+      <div class="a-tile"><span class="sym">monitor_heart</span>Vitals</div>
+      <div class="a-tile"><span class="sym">swap_horiz</span>Handoff</div>
+    </div>
+    <div class="a-sect">Latest vitals · 22 min ago <span class="a-link">Record</span></div>
+    <div class="a-card">
+      <div class="a-row" style="flex-wrap:wrap;gap:18px">
+        <div class="a-vital"><div class="a-cap">Temp</div><div class="a-vital-n">100.8<small style="font-size:13px;font-weight:400;color:var(--muted)"> °F</small></div></div>
+        <div class="a-vital"><div class="a-cap">Heart rate</div><div class="a-vital-n" style="color:var(--danger)">112<small style="font-size:13px;font-weight:400;color:var(--muted)"> bpm</small></div></div>
+        <div class="a-vital"><div class="a-cap">Resp rate</div><div class="a-vital-n" style="color:var(--danger)">24<small style="font-size:13px;font-weight:400;color:var(--muted)"> /min</small></div></div>
+        <div class="a-vital"><div class="a-cap">SpO2</div><div class="a-vital-n" style="color:var(--danger)">89<small style="font-size:13px;font-weight:400;color:var(--muted)"> %</small></div></div>
+      </div>
+      <div class="mt-12"><span class="a-badge b-warn"><span class="sym">error</span>4 outside the typical range</span></div>
+      <div class="a-faint mt-12">VS at 1522: T 100.8°F, HR 112, RR 24, SpO2 89% on 2 L nasal cannula.</div>
+    </div>
+    <div class="a-sect">3 notes</div>
+    <div class="a-card" style="padding:16px">
+      <div class="a-row" style="gap:8px;margin-bottom:4px"><span class="a-badge b-teal">SBAR</span><span class="grow"></span><span class="a-faint">Today · 1528</span></div>
+      <div class="a-cap">SITUATION: Calling about room 415, acute change in respiratory status…</div>
+    </div>
+  </div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">Patient chart</p><p class="cap-b">Allergies and precautions sit above the fold in their own colours. Out-of-range vitals go red — a prompt to look again, deliberately not a clinical judgement.</p></figcaption>
+</figure>
+
+<!-- 7 ── Vitals ─────────────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>15:22</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l">Cancel</span><span class="ios-nav-t">Vitals · M.O.</span><span class="ios-nav-r"></span></div>
+  <div class="ios-body">
+    <div class="a-call c-grey"><span class="sym">back_hand</span><span>Use the big buttons or type straight into the box. Anything outside the usual adult range gets flagged — that is a prompt to look again, not a clinical judgement.</span></div>
+    <div class="mt-16"></div>
+    <p class="a-lbl">Temp <span style="float:right;font-size:13px;font-weight:500;color:var(--danger)">↑ Outside typical range</span></p>
+    <div class="a-step mt-8"><span class="a-step-b"><span class="sym">remove</span></span>
+      <span class="a-step-v a-step-v--hi">100.8 <small>°F</small></span>
+      <span class="a-step-b"><span class="sym">add</span></span></div>
+    <p class="a-lbl">Heart rate <span style="float:right;font-size:13px;font-weight:500;color:var(--danger)">↑ Outside typical range</span></p>
+    <div class="a-step mt-8"><span class="a-step-b"><span class="sym">remove</span></span>
+      <span class="a-step-v a-step-v--hi">112 <small>bpm</small></span>
+      <span class="a-step-b"><span class="sym">add</span></span></div>
+    <p class="a-lbl">Resp rate</p>
+    <div class="a-step mt-8"><span class="a-step-b"><span class="sym">remove</span></span>
+      <span class="a-step-v">18 <small>/min</small></span>
+      <span class="a-step-b"><span class="sym">add</span></span></div>
+    <p class="a-lbl mt-8">Pain (0–10)</p>
+    <div class="a-pain mt-8"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span class="on">6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+    <div class="mt-12"><span class="a-badge b-warn">Moderate</span></div>
+  </div>
+  <div class="ios-foot"><div class="a-row" style="gap:12px">
+    <div class="a-btn a-btn--sec a-btn--sm grow">Save</div>
+    <div class="a-btn a-btn--sm" style="flex:1.5">Save &amp; write note <span class="sym">arrow_forward</span></div></div></div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">Vitals</p><p class="cap-b">Two 56pt buttons per row, so it works one-handed with gloves on. Saving offers to carry the numbers straight into a note.</p></figcaption>
+</figure>
+
+<!-- 8 ── Paywall ────────────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>16:02</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-body" style="padding-top:14px">
+    <div style="display:flex;justify-content:flex-end"><span class="sym" style="font-size:26px;color:var(--muted)">close</span></div>
+    <div class="center" style="margin:8px 0 22px">
+      <span style="width:68px;height:68px;border-radius:22px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px"><span class="sym" style="font-size:32px;color:var(--on-teal)">auto_awesome</span></span>
+      <div style="font-size:30px;font-weight:700;letter-spacing:-.4px">Room for your whole assignment</div>
+      <p class="a-cap" style="font-size:15px;margin-top:8px">The free version holds 2 patients. Pro holds as many as you are carrying.</p>
+      <div class="mt-12"><span class="a-badge b-teal"><span class="sym">schedule</span>5 days left in your free trial</span></div>
+    </div>
+    <div class="a-card">
+      <div class="stack stack-12">
+        <div class="a-row a-row--top"><span class="sym" style="font-size:20px;color:var(--teal)">check_circle</span><span style="font-size:16px">Unlimited patients on your assignment</span></div>
+        <div class="a-row a-row--top"><span class="sym" style="font-size:20px;color:var(--teal)">check_circle</span><span style="font-size:16px">All ten note formats, including SBAR and head-to-toe</span></div>
+        <div class="a-row a-row--top"><span class="sym" style="font-size:20px;color:var(--teal)">check_circle</span><span style="font-size:16px">Everything stays on your phone — still no account, still no cloud</span></div>
+      </div>
+    </div>
+    <div class="stack stack-12 mt-16">
+      <div class="a-plan a-plan--on"><div class="grow"><div class="a-row" style="gap:8px"><span class="a-strong">Yearly</span><span class="a-badge b-teal">Best value</span></div>
+        <div class="a-cap" style="margin-top:2px">About USD 3.33 a month</div></div>
+        <div style="text-align:right"><div style="font-size:19px;font-weight:700">$39.99</div><div class="a-cap">per year</div></div>
+        <span class="sym">radio_button_checked</span></div>
+      <div class="a-plan"><div class="grow"><span class="a-strong">Monthly</span></div>
+        <div style="text-align:right"><div style="font-size:19px;font-weight:700">$4.99</div><div class="a-cap">per month</div></div>
+        <span class="sym" style="color:var(--faint)">radio_button_unchecked</span></div>
+    </div>
+  </div>
+  <div class="ios-foot"><div class="a-btn">Continue — $39.99 per year</div>
+    <p class="a-cap center" style="color:var(--teal);margin:10px 0 0">Restore a purchase</p></div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">Pro</p><p class="cap-b">Contextual — the headline changes to whatever limit you just hit. Apple's auto-renewal disclosure and restore flow sit underneath.</p></figcaption>
+</figure>
+
+<!-- 9 ── Privacy ────────────────────────────────────────────── -->
+<figure class="frame">
+ <div class="ph-shell"><div class="ph">
+  <div class="ios-status"><span>16:05</span><span><span class="sym">signal_cellular_alt</span><span class="sym">wifi</span><span class="sym">battery_full</span></span></div>
+  <div class="ios-nav"><span class="ios-nav-l"><span class="sym">chevron_left</span>Settings</span><span class="ios-nav-t">Privacy &amp; security</span><span class="ios-nav-r"></span></div>
+  <div class="ios-body">
+    <div style="font-size:23px;font-weight:700;letter-spacing:-.3px">Where your notes live</div>
+    <p class="a-cap" style="font-size:16px;margin:10px 0 18px">On this phone, encrypted, and nowhere else. Here is exactly what that means.</p>
+    <div class="a-call" style="background:var(--ok-soft);color:var(--ok)"><span class="sym">check_circle</span><span>This device has a passcode or biometric lock, so the encryption key is protected.</span></div>
+    <div class="mt-16"></div>
+    <div class="a-card"><div class="a-row a-row--top"><span class="sym" style="font-size:22px;color:var(--teal)">cloud_off</span>
+      <div class="grow"><div class="a-strong">Nothing is transmitted</div>
+      <div class="a-cap" style="margin-top:4px">No account, no sync, no analytics, no server. Nothing in transit to intercept, and no third party who would need a Business Associate Agreement.</div></div></div></div>
+    <div class="a-card"><div class="a-row a-row--top"><span class="sym" style="font-size:22px;color:var(--teal)">lock</span>
+      <div class="grow"><div class="a-strong">Encrypted where it sits</div>
+      <div class="a-cap" style="margin-top:4px">Every field that could identify a patient is AES-256 encrypted before it is written, and authenticated so tampering is detected. The key lives in the Keychain behind your passcode.</div></div></div></div>
+    <div class="a-card"><div class="a-row a-row--top"><span class="sym" style="font-size:22px;color:var(--teal)">list_alt</span>
+      <div class="grow"><div class="a-strong">Keeps an access log</div>
+      <div class="a-cap" style="margin-top:4px">Opening, editing, signing, copying or deleting a record is recorded with a timestamp. The log holds identifiers only — never patient information.</div></div></div></div>
+  </div>
+  <div class="ios-home"></div>
+ </div></div>
+ <figcaption><p class="cap-n">Privacy &amp; security</p><p class="cap-b">Written for the nurse, not for a lawyer. It also says plainly what the app can't do — compliance belongs to the employer, not the software.</p></figcaption>
+</figure>
+    </div>
+  </section>
+
+  <hr class="pg-rule">
+
+  <section class="pg-sect">
+    <h2 class="pg-h2">What's underneath</h2>
+    <p class="pg-sub">Expo SDK 57, React Native 0.86, expo-router, TypeScript strict. No backend, because there isn't one.</p>
+    <div class="facts">
+      <div class="fact">
+        <h3><span class="sym">auto_awesome</span> The engine</h3>
+        <p>Splits comma run-ons into clauses, expands ~90 nursing abbreviations, rewrites spoken verbs into charting voice, strips first person, pulls out times, vitals, pain scores and drug doses, then classifies every clause and picks one of ten formats.</p>
+      </div>
+      <div class="fact">
+        <h3><span class="sym">gpp_maybe</span> Why no AI call</h3>
+        <p>Sending a nurse's description of a patient to an inference API is a PHI disclosure needing a signed agreement with that provider. A rule engine is less clever. It's also the only version that can honestly say nothing leaves the phone.</p>
+      </div>
+      <div class="fact">
+        <h3><span class="sym">encrypted</span> Security</h3>
+        <ul>
+          <li>AES-256 + HMAC per field</li>
+          <li>Key in the Keychain, device-only</li>
+          <li>Idle lock that can't be turned off</li>
+          <li>Blanked in the app switcher</li>
+          <li>Local audit log, no PHI in it</li>
+          <li>30-day auto-purge</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3><span class="sym">payments</span> Free vs Pro</h3>
+        <ul>
+          <li><b>Free:</b> 2 patients, 2 formats</li>
+          <li><b>Trial:</b> 7 days, everything on</li>
+          <li><b>Pro:</b> unlimited patients, all ten formats, vitals log, saved phrases, handoff sheets</li>
+        </ul>
+      </div>
+      <div class="fact">
+        <h3><span class="sym">description</span> The ten formats</h3>
+        <p>Narrative · Focus/DAR · SOAP · SBAR · Head-to-toe · Admission · Pain reassessment · PRN medication · Event · Shift handoff.</p>
+      </div>
+      <div class="fact">
+        <h3><span class="sym">rocket_launch</span> To ship it</h3>
+        <p>An Apple Developer account, a RevenueCat key, a hosted privacy policy, and <code>eas build --platform ios</code>. The checklist is in the repo's README.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="pg-rule">
+
+  <footer class="pg-foot">
+    NurseNotes is a drafting tool, not a medical record — the entry in the facility's chart is the
+    legal one, and no app can be "HIPAA certified" because no body certifies software. What it does
+    is implement the Security Rule's technical safeguards and keep patient information off any
+    server. Screens rendered from <code>src/theme.ts</code> and the app's own strings; the console
+    above runs <code>src/lib/curate.ts</code> unmodified.
+  </footer>
+</div>
+
+<script>
+const E = NurseNotesEngine;
+const raw = document.getElementById('raw');
+const out = document.getElementById('out');
+const chips = document.getElementById('examples');
+
+const LABELS = ['A pain intervention', 'An unwitnessed fall', 'A shift assessment'];
+
+E.EXAMPLE_INPUTS.forEach((text, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'cons-chip';
+  b.textContent = LABELS[i] || ('Example ' + (i + 1));
+  b.addEventListener('click', () => { raw.value = text; build(); });
+  chips.appendChild(b);
+});
+raw.value = E.EXAMPLE_INPUTS[0];
+
+const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+
+const FLAG = {
+  must:   { cls: 'flag-must',   icon: 'error',   lead: 'Add this' },
+  should: { cls: 'flag-should', icon: 'warning', lead: 'Worth fixing' },
+  tip:    { cls: 'flag-tip',    icon: 'lightbulb', lead: 'Tip' },
+};
+
+function build() {
+  const text = raw.value.trim();
+  if (!text) {
+    out.innerHTML = '<p class="out-empty">Type something first — any shorthand will do.</p>';
+    return;
+  }
+
+  const r = E.curate(text);
+  const tpl = E.getTemplate(r.templateId);
+  const single = tpl.fields.length === 1;
+
+  const lines = tpl.fields
+    .filter((f) => (r.fields[f.id] || '').trim())
+    .map((f) => single
+      ? esc(r.fields[f.id].trim())
+      : '<span class="out-k">' + esc(f.label.toUpperCase()) + ':</span> ' + esc(r.fields[f.id].trim()));
+
+  const stamp = r.detected.times.length
+    ? new Date(r.detected.times[0]).toTimeString().slice(0, 5).replace(':', '')
+    : new Date().toTimeString().slice(0, 5).replace(':', '');
+
+  const head = '<span class="out-k">' + new Date().toISOString().slice(0, 10) + ' ' + stamp
+    + '</span> · J.R. · Room 412';
+
+  const flags = r.suggestions.map((s) => {
+    const f = FLAG[s.severity] || FLAG.tip;
+    return '<div class="out-flag ' + f.cls + '"><span class="sym">' + f.icon + '</span>'
+      + '<div><b>' + esc(s.title) + '</b>' + esc(s.body) + '</div></div>';
+  }).join('');
+
+  out.innerHTML =
+    '<div class="out-fmt"><span class="sym">auto_awesome</span><div>'
+      + '<p class="out-fmt-n">' + esc(tpl.name) + '</p>'
+      + '<p class="out-fmt-w">' + esc(r.templateReason) + '</p></div></div>'
+    + '<div class="out-note">' + head + '\n\n' + lines.join('\n') + '\n\n— J. Rivera, RN</div>'
+    + (flags || '')
+    + '<ul class="out-clean">' + r.cleanups.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul>';
+}
+
+// document.fonts.check() reports true for a family that was never declared, so
+// look for the actual FontFace instead: no face, no icon font, hide the slots.
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    let found = false;
+    document.fonts.forEach((f) => { if (/Material Symbols/i.test(f.family)) found = true; });
+    if (!found) document.documentElement.classList.add('no-symbols');
+  }).catch(() => {});
+}
+
+document.getElementById('build').addEventListener('click', build);
+raw.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') build();
+});
+build();
+</script>

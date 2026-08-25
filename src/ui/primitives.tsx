@@ -224,7 +224,11 @@ export function EmptyState({
 
 export function Avatar({ initials, color, size = 44 }: { initials: string; color?: string | null; size?: number }) {
   const c = useColors();
+  // The patient swatches are always pale, in either theme, so initials on one
+  // need fixed dark ink — the themed text colour goes white in dark mode and
+  // disappears. Without a swatch, fall back to the themed pair.
   const bg = color || c.primarySoft;
+  const fg = color ? '#12211F' : c.primary;
   return (
     <View
       style={{
@@ -236,7 +240,7 @@ export function Avatar({ initials, color, size = 44 }: { initials: string; color
         justifyContent: 'center',
       }}
     >
-      <Text style={{ fontSize: size * 0.36, fontWeight: '700', color: c.text }}>{initials}</Text>
+      <Text style={{ fontSize: size * 0.36, fontWeight: '700', color: fg }}>{initials}</Text>
     </View>
   );
 }
