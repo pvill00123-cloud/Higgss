@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "NurseNotes",
+    "slug": "nursenotes",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "nursenotes",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F766E"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nursenotes.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "NurseNotes uses Face ID to unlock your notes so patient information stays private if your phone is picked up by someone else.",
+        "NSMicrophoneUsageDescription": "Dictation uses your keyboard's microphone so you can speak a note instead of typing it."
+      },
+      "entitlements": {
+        "com.apple.developer.default-data-protection": "NSFileProtectionComplete"
+      }
+    },
+    "android": {
+      "package": "com.nursenotes.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F766E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "NurseNotes uses Face ID to unlock your notes so patient information stays private."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#0F766E",
+          "imageWidth": 180
+        }
+      ]
+    ],
+    "extra": {
+      "revenueCatIosKey": "",
+      "revenueCatAndroidKey": "",
+      "eas": {
+        "projectId": ""
+      }
+    },
+    "description": "Say what happened in your own words and get a properly structured nursing note back. Everything stays encrypted on your phone.",
+    "primaryColor": "#0F766E"
+  }
+}
